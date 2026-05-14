@@ -1,0 +1,135 @@
+{
+  "code": 0,
+  "message": "成功",
+  "data": {
+    "code": "0",
+    "message": "",
+    "stockColor": "up-down-color-1",
+    "data": {
+      "seqMark": "1778744732_20307911",
+      "hasMore": true,
+      "news": [
+        {
+          "audioInfos": [
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "Cantonese"
+            },
+            {
+              "audioDuration": 12,
+              "audioUrl": "https://newsspeech.futunn.com/public/NN-PersistNewsAudio/8515/20260514/20260514_flash20307921_zh-cn_1778744885_1_1778744886.mp3",
+              "language": "Mandarin"
+            },
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "English"
+            }
+          ],
+          "relatedStocks": [],
+          "quote": [],
+          "content": "土耳其央行行长：油价持续推动运输价格上涨。地区紧张局势的持续时间对通胀前景至关重要。",
+          "detailUrl": "https://news.futunn.com/flash/20307921/turkey-s-central-bank-governor-oil-prices-continue-to-drive",
+          "futusource": "news_expressnews_list",
+          "id": "20307921",
+          "isAutoTranslated": 0,
+          "level": 0,
+          "newsType": 2,
+          "newsUniqueId": "flash:20307921",
+          "originLang": "zh-cn",
+          "pic": "https://newsimg.futunn.com/flash_pic.png/big",
+          "sensorFields": {
+            "futusource": "news_expressnews_list",
+            "newsUniqueId": "flash:20307921"
+          },
+          "time": "1778744858",
+          "title": "",
+          "newsContentType": 1,
+          "sourceId": "684",
+          "targetUrlQuery": "futusource=news_expressnews_list&src=48"
+        },
+        {
+          "audioInfos": [
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "Cantonese"
+            },
+            {
+              "audioDuration": 7,
+              "audioUrl": "https://newsspeech.futunn.com/public/NN-PersistNewsAudio/8515/20260514/20260514_flash20307913_zh-cn_1778744754_1_1778744755.mp3",
+              "language": "Mandarin"
+            },
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "English"
+            }
+          ],
+          "relatedStocks": [],
+          "quote": [],
+          "content": "鸿海：数据中心部署推动了整体服务器需求。",
+          "detailUrl": "https://news.futunn.com/flash/20307913/hon-hai-data-center-deployments-have-driven-overall-server-demand",
+          "futusource": "news_expressnews_list",
+          "id": "20307913",
+          "isAutoTranslated": 0,
+          "level": 0,
+          "newsType": 2,
+          "newsUniqueId": "flash:20307913",
+          "originLang": "zh-cn",
+          "pic": "https://newsimg.futunn.com/flash_pic.png/big",
+          "sensorFields": {
+            "futusource": "news_expressnews_list",
+            "newsUniqueId": "flash:20307913"
+          },
+          "time": "1778744742",
+          "title": "",
+          "newsContentType": 1,
+          "sourceId": "684",
+          "targetUrlQuery": "futusource=news_expressnews_list&src=48"
+        },
+        {
+          "audioInfos": [
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "Cantonese"
+            },
+            {
+              "audioDuration": 10,
+              "audioUrl": "https://newsspeech.futunn.com/public/NN-PersistNewsAudio/8515/20260514/20260514_flash20307911_zh-cn_1778744743_1_1778744744.mp3",
+              "language": "Mandarin"
+            },
+            {
+              "audioDuration": 0,
+              "audioUrl": "",
+              "language": "English"
+            }
+          ],
+          "relatedStocks": [],
+          "quote": [],
+          "content": "土耳其央行行长：预计5月份蔬菜价格将回落，这对通胀将产生积极影响。",
+          "detailUrl": "https://news.futunn.com/flash/20307911/turkey-s-central-bank-governor-vegetable-prices-are-expected-to",
+          "futusource": "news_expressnews_list",
+          "id": "20307911",
+          "isAutoTranslated": 0,
+          "level": 0,
+          "newsType": 2,
+          "newsUniqueId": "flash:20307911",
+          "originLang": "zh-cn",
+          "pic": "https://newsimg.futunn.com/flash_pic.png/big",
+          "sensorFields": {
+            "futusource": "news_expressnews_list",
+            "newsUniqueId": "flash:20307911"
+          },
+          "time": "1778744732",
+          "title": "",
+          "newsContentType": 1,
+          "sourceId": "684",
+          "targetUrlQuery": "futusource=news_expressnews_list&src=48"
+        }
+      ]
+    }
+  }
+}
