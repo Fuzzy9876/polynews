@@ -18,7 +18,7 @@ PolyNews 是一个部署在 Cloudflare Worker 上的轻量级新闻聚合系统�
 | 数据库 | Cloudflare D1 (SQLite) |
 | 前端 | Vue 3 + TypeScript + TailwindCSS |
 | 构建工具 | Vite |
-| 配置格式 | wrangler.toml |
+| 配置格式 | wrangler.jsonc |
 
 ## 项目结构
 
@@ -42,7 +42,7 @@ polynews/
 ├── frontend/                 # Vite 前端源码
 │   ├── src/
 │   └── vite.config.ts
-├── wrangler.toml             # Cloudflare Worker 配置
+├── wrangler.jsonc            # Cloudflare Worker 配置
 ├── package.json
 └── tsconfig.json
 ```
