@@ -52,8 +52,7 @@ polynews/
 │   ├── scrapers/
 │   │   ├── index.ts          # 抓取器注册/管理
 │   │   ├── base.ts           # 抓取器基类/接口
-│   │   ├── rss.ts            # RSS 抓取器
-│   │   └── api.ts            # API 抓取器
+│   │   └── *.ts              # 具体抓取器
 │   └── api/
 │       ├── routes.ts         # API 路由定义
 │       └── handlers.ts       # 请求处理函数
