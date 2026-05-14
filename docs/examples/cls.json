@@ -1,0 +1,83 @@
+{
+  "error": 0,
+  "data": {
+    "roll_data": [
+      {
+        "content": "【国家税务总局：一季度我国职工基本医疗保险缴费收入同比增长5.3%】财联社5月14日电，近日从国家税务总局获悉，今年一季度，我国职工基本医疗保险缴费收入实现5981亿元，同比增长5.3%。目前，2026年属期的城乡居民基本医疗保险集中参保缴费工作也基本结束，缴费收入实现3504亿元。税务数据显示，今年一季度，缴纳基本医疗保险费的职工人数为2.6亿人，同比增长1.8%；加上城乡居民医保参保人员、退休人员等，我国基本医疗保险参保人数稳定在13亿以上，覆盖全民、城乡统筹、权责清晰、保障适度、可持续的中国特色医疗保障制度更加成熟定型，全民参保成果得到进一步巩固拓展。",
+        "brief": "【国家税务总局：一季度我国职工基本医疗保险缴费收入同比增长5.3%】财联社5月14日电，近日从国家税务总局获悉，今年一季度，我国职工基本医疗保险缴费收入实现5981亿元，同比增长5.3%。目前，2026年属期的城乡居民基本医疗保险集中参保缴费工作也基本结束，缴费收入实现3504亿元。税务数据显示，今年一季度，缴纳基本医疗保险费的职工人数为2.6亿人，同比增长1.8%；加上城乡居民医保参保人员、退休人员等，我国基本医疗保险参保人数稳定在13亿以上，覆盖全民、城乡统筹、权责清晰、保障适度、可持续的中国特色医疗保障制度更加成熟定型，全民参保成果得到进一步巩固拓展。",
+        "id": 2371302,
+        "ctime": 1778746209,
+        "type": -1,
+        "title": "国家税务总局：一季度我国职工基本医疗保险缴费收入同比增长5.3%",
+        "category": "",
+        "shareurl": "https://api3.cls.cn/share/article/2371302?os=web&sv=8.4.6&app=CailianpressWeb",
+        "share_img": "https://img.cls.cn/share/roll.png",
+        "share_num": 5,
+        "sub_titles": [],
+        "tags": [],
+        "subjects": [],
+        "audio_url": [
+          "https://image.cls.cn/admin/20260514/161010mPL5TVg0cOlB.mp3"
+        ]
+      },
+      {
+        "content": "财联社5月14日电，英伟达美股盘前涨超2%。",
+        "brief": "财联社5月14日电，英伟达美股盘前涨超2%。",
+        "id": 2371303,
+        "ctime": 1778746232,
+        "type": -1,
+        "title": "",
+        "category": "",
+        "shareurl": "https://api3.cls.cn/share/article/2371303?os=web&sv=8.4.6&app=CailianpressWeb",
+        "share_img": "https://img.cls.cn/share/roll.png",
+        "share_num": 30,
+        "sub_titles": [],
+        "tags": [],
+        "subjects": [
+          {
+            "article_id": 2371303,
+            "subject_id": 1556,
+            "subject_name": "环球市场情报",
+            "subject_img": "",
+            "subject_description": "",
+            "category_id": 0,
+            "attention_num": 155540,
+            "is_attention": false,
+            "is_reporter_subject": false,
+            "plate_id": 0,
+            "channel": "cls"
+          },
+          {
+            "article_id": 2371303,
+            "subject_id": 1098,
+            "subject_name": "美股动态",
+            "subject_img": "",
+            "subject_description": "",
+            "category_id": 0,
+            "attention_num": 60089,
+            "is_attention": false,
+            "is_reporter_subject": false,
+            "plate_id": 0,
+            "channel": "cls"
+          },
+          {
+            "article_id": 2371303,
+            "subject_id": 7377,
+            "subject_name": "美股盘前",
+            "subject_img": "",
+            "subject_description": "",
+            "category_id": 0,
+            "attention_num": 11252,
+            "is_attention": false,
+            "is_reporter_subject": false,
+            "plate_id": 0,
+            "channel": "cls"
+          }
+        ],
+        "audio_url": [
+          "https://image.cls.cn/admin/20260514/161032qrJ3Lk8rYGy0.mp3"
+        ]
+      }
+    ]
+  }
+}
