@@ -39,7 +39,7 @@ export class SinaScraper implements Scraper {
   }
 
   private parseDateTime(dateTimeStr: string): number {
-    return Math.floor(new Date(dateTimeStr).getTime() / 1000);
+    return Math.floor(new Date(`${dateTimeStr}+08:00`).getTime() / 1000);
   }
 
   private extractTitleAndSummary(richText: string): { title: string; summary: string } {
@@ -50,6 +50,6 @@ export class SinaScraper implements Scraper {
         summary: richText.replace(/【.+?】/, '').trim(),
       };
     }
-    return { title: richText, summary: '' };
+    return { title: richText, summary: richText };
   }
 }
