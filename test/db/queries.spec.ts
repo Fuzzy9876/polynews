@@ -1,21 +1,11 @@
 import { env } from 'cloudflare:test';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getArticles, getCategories, getSources, insertArticles } from '../../src/db/queries';
+import { resetDatabase } from '../helpers';
 
 describe('queries', () => {
   beforeEach(async () => {
-    await env.DB.prepare('DROP TABLE IF EXISTS article_categories').run();
-    await env.DB.prepare('DROP TABLE IF EXISTS categories').run();
-    await env.DB.prepare('DROP TABLE IF EXISTS articles').run();
-    await env.DB.prepare(
-      'CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL UNIQUE, summary TEXT, published_at INTEGER)'
-    ).run();
-    await env.DB.prepare(
-      'CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, slug TEXT NOT NULL UNIQUE)'
-    ).run();
-    await env.DB.prepare(
-      'CREATE TABLE article_categories (article_id INTEGER NOT NULL, category_id INTEGER NOT NULL, PRIMARY KEY (article_id, category_id), FOREIGN KEY (article_id) REFERENCES articles(id), FOREIGN KEY (category_id) REFERENCES categories(id))'
-    ).run();
+    await resetDatabase();
   });
 
   describe('insertArticles', () => {
@@ -32,6 +22,11 @@ describe('queries', () => {
         { source: 'BBC', title: 'Article 2', url: 'https://example.com/2' },
       ]);
       expect(count).toBe(2);
+    });
+
+    it('should return 0 for empty array', async () => {
+      const count = await insertArticles(env.DB, []);
+      expect(count).toBe(0);
     });
 
     it('should deduplicate by URL', async () => {
@@ -57,6 +52,46 @@ describe('queries', () => {
       const articles = await getArticles(env.DB);
       expect(articles[0].categories).toContain('Technology');
       expect(articles[0].categories).toContain('Science');
+    });
+
+    it('should count correctly when some articles have categories and some do not', async () => {
+      const count = await insertArticles(env.DB, [
+        { source: 'CNN', title: 'No Category', url: 'https://example.com/1' },
+        {
+          source: 'BBC',
+          title: 'Has Category',
+          url: 'https://example.com/2',
+          categories: ['Tech'],
+        },
+        { source: 'ABC', title: 'Also No Category', url: 'https://example.com/3' },
+      ]);
+      expect(count).toBe(3);
+    });
+
+    it('should store null for missing summary and published_at', async () => {
+      await insertArticles(env.DB, [
+        { source: 'CNN', title: 'Test', url: 'https://example.com/1' },
+      ]);
+
+      const { results } = await env.DB.prepare('SELECT * FROM articles').run();
+      expect(results[0].summary).toBeNull();
+      expect(results[0].published_at).toBeNull();
+    });
+
+    it('should generate correct category slugs', async () => {
+      await insertArticles(env.DB, [
+        {
+          source: 'CNN',
+          title: 'Test',
+          url: 'https://example.com/1',
+          categories: ['AI & Machine Learning', 'C++ Programming'],
+        },
+      ]);
+
+      const categories = await getCategories(env.DB);
+      const slugs = categories.map((c) => c.slug);
+      expect(slugs).toContain('ai-machine-learning');
+      expect(slugs).toContain('c-programming');
     });
   });
 
@@ -112,12 +147,43 @@ describe('queries', () => {
       expect(articles[0].title).toBe('AI Breakthrough');
     });
 
-    it('should filter by date range', async () => {
+    it('should filter by from date range', async () => {
       const articles = await getArticles(env.DB, {
         from: Date.UTC(2026, 4, 14, 9, 30, 0) / 1000,
       });
       expect(articles).toHaveLength(1);
       expect(articles[0].title).toBe('AI Breakthrough');
+    });
+
+    it('should filter by to date range', async () => {
+      const articles = await getArticles(env.DB, {
+        to: Date.UTC(2026, 4, 14, 8, 30, 0) / 1000,
+      });
+      expect(articles).toHaveLength(1);
+      expect(articles[0].title).toBe('Sports Update');
+    });
+
+    it('should filter by from and to date range combined', async () => {
+      const articles = await getArticles(env.DB, {
+        from: Date.UTC(2026, 4, 14, 8, 30, 0) / 1000,
+        to: Date.UTC(2026, 4, 14, 9, 30, 0) / 1000,
+      });
+      expect(articles).toHaveLength(1);
+      expect(articles[0].title).toBe('Climate Report');
+    });
+
+    it('should combine source and category filters', async () => {
+      const articles = await getArticles(env.DB, {
+        source: 'CNN',
+        category: 'technology',
+      });
+      expect(articles).toHaveLength(1);
+      expect(articles[0].title).toBe('AI Breakthrough');
+    });
+
+    it('should return empty array when no match', async () => {
+      const articles = await getArticles(env.DB, { source: 'Reuters' });
+      expect(articles).toEqual([]);
     });
 
     it('should order by published_at DESC', async () => {

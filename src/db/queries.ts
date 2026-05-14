@@ -147,9 +147,11 @@ export async function insertArticles(
 
   const uniqueCategories = new Map<string, string>(); // name -> slug
   const articleCategories: { articleId: number; categoryNames: string[] }[] = [];
+  let insertedCount = 0;
 
   for (let i = 0; i < insertResults.length; i++) {
     if (insertResults[i].meta?.changes > 0) {
+      insertedCount++;
       const article = articles[i];
       const articleId = insertResults[i].meta.last_row_id;
 
@@ -164,8 +166,7 @@ export async function insertArticles(
     }
   }
 
-  const insertedCount = articleCategories.length;
-  if (insertedCount === 0) return 0;
+  if (articleCategories.length === 0) return insertedCount;
 
   // Step 3: Batch insert unique categories (if any)
   if (uniqueCategories.size > 0) {
