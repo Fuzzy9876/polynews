@@ -1,5 +1,3 @@
-import type { Env } from '../types';
-
 export interface Article {
   id: number;
   source: string;
@@ -126,10 +124,10 @@ export async function insertArticles(
 ): Promise<number> {
   if (articles.length === 0) return 0;
 
-  const stmts: D1PreparedStatement[] = [];
-
+  // Step 1: Batch insert articles
+  const insertStmts: D1PreparedStatement[] = [];
   for (const article of articles) {
-    stmts.push(
+    insertStmts.push(
       db
         .prepare(
           'INSERT OR IGNORE INTO articles (source, title, url, summary, published_at) VALUES (?, ?, ?, ?, ?)'
@@ -138,44 +136,82 @@ export async function insertArticles(
     );
   }
 
-  const results = await db.batch(stmts);
-  let insertedCount = 0;
+  const insertResults = await db.batch(insertStmts);
 
-  for (let i = 0; i < results.length; i++) {
-    if (results[i].meta?.changes > 0) {
-      insertedCount++;
-      const article = articles[i];
-
-      if (article.categories && article.categories.length > 0) {
-        await linkArticleCategories(db, article.url, article.categories);
-      }
-    }
-  }
-
-  return insertedCount;
-}
-
-async function linkArticleCategories(db: D1Database, articleUrl: string, categoryNames: string[]): Promise<void> {
-  const article = await db.prepare('SELECT id FROM articles WHERE url = ?').bind(articleUrl).first<{ id: number }>();
-  if (!article) return;
-
-  for (const name of categoryNames) {
-    const slug = name
+  // Step 2: Collect newly inserted articles and their categories
+  const categorySlug = (name: string) =>
+    name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-    await db
-      .prepare('INSERT OR IGNORE INTO categories (name, slug) VALUES (?, ?)')
-      .bind(name, slug)
-      .run();
+  const uniqueCategories = new Map<string, string>(); // name -> slug
+  const articleCategories: { articleId: number; categoryNames: string[] }[] = [];
 
-    const category = await db.prepare('SELECT id FROM categories WHERE slug = ?').bind(slug).first<{ id: number }>();
-    if (category) {
-      await db
-        .prepare('INSERT OR IGNORE INTO article_categories (article_id, category_id) VALUES (?, ?)')
-        .bind(article.id, category.id)
-        .run();
+  for (let i = 0; i < insertResults.length; i++) {
+    if (insertResults[i].meta?.changes > 0) {
+      const article = articles[i];
+      const articleId = insertResults[i].meta.last_row_id;
+
+      if (article.categories && article.categories.length > 0) {
+        articleCategories.push({ articleId, categoryNames: article.categories });
+        for (const name of article.categories) {
+          if (!uniqueCategories.has(name)) {
+            uniqueCategories.set(name, categorySlug(name));
+          }
+        }
+      }
     }
   }
+
+  const insertedCount = articleCategories.length;
+  if (insertedCount === 0) return 0;
+
+  // Step 3: Batch insert unique categories (if any)
+  if (uniqueCategories.size > 0) {
+    const categoryStmts: D1PreparedStatement[] = [];
+    for (const [name, slug] of uniqueCategories) {
+      categoryStmts.push(
+        db.prepare('INSERT OR IGNORE INTO categories (name, slug) VALUES (?, ?)').bind(name, slug)
+      );
+    }
+    await db.batch(categoryStmts);
+
+    // Step 4: Fetch all category IDs in one query
+    const slugs = [...uniqueCategories.values()];
+    const placeholders = slugs.map(() => '?').join(',');
+    const { results: categoryRows } = await db
+      .prepare(`SELECT id, slug FROM categories WHERE slug IN (${placeholders})`)
+      .bind(...slugs)
+      .run<{ id: number; slug: string }>();
+
+    const slugToId = new Map<string, number>();
+    if (categoryRows) {
+      for (const row of categoryRows) {
+        slugToId.set(row.slug, row.id);
+      }
+    }
+
+    // Step 5: Batch insert article-category links
+    const linkStmts: D1PreparedStatement[] = [];
+    for (const { articleId, categoryNames } of articleCategories) {
+      for (const name of categoryNames) {
+        const slug = uniqueCategories.get(name)!;
+        const categoryId = slugToId.get(slug);
+        if (categoryId) {
+          linkStmts.push(
+            db
+              .prepare('INSERT OR IGNORE INTO article_categories (article_id, category_id) VALUES (?, ?)')
+              .bind(articleId, categoryId)
+          );
+        }
+      }
+    }
+
+    if (linkStmts.length > 0) {
+      await db.batch(linkStmts);
+    }
+  }
+
+  return insertedCount;
 }
