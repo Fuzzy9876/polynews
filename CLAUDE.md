@@ -98,7 +98,7 @@ CREATE TABLE articles (
   title TEXT NOT NULL,
   url TEXT NOT NULL UNIQUE,
   summary TEXT,
-  published_at TEXT
+  published_at INTEGER
 );
 
 -- 新闻分类表
@@ -146,7 +146,3 @@ interface Scraper {
 - 使用中文与用户对话、编写文档
 - 复杂工具函数和应用逻辑必须生成测试
 - 可视化图表使用 Mermaid 格式
-
-## 设计文档
-
-详细设计参见：[docs/superpowers/specs/2026-05-14-polynews-design.md](docs/superpowers/specs/2026-05-14-polynews-design.md)

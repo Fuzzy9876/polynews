@@ -8,7 +8,7 @@ describe('queries', () => {
     await env.DB.prepare('DROP TABLE IF EXISTS categories').run();
     await env.DB.prepare('DROP TABLE IF EXISTS articles').run();
     await env.DB.prepare(
-      'CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL UNIQUE, summary TEXT, published_at TEXT)'
+      'CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL UNIQUE, summary TEXT, published_at INTEGER)'
     ).run();
     await env.DB.prepare(
       'CREATE TABLE categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, slug TEXT NOT NULL UNIQUE)'
@@ -68,7 +68,7 @@ describe('queries', () => {
           title: 'AI Breakthrough',
           url: 'https://cnn.com/1',
           summary: 'New AI model released',
-          published_at: '2026-05-14T10:00:00Z',
+          published_at: Date.UTC(2026, 4, 14, 10, 0, 0) / 1000,
           categories: ['Technology'],
         },
         {
@@ -76,7 +76,7 @@ describe('queries', () => {
           title: 'Climate Report',
           url: 'https://bbc.com/1',
           summary: 'Global warming update',
-          published_at: '2026-05-14T09:00:00Z',
+          published_at: Date.UTC(2026, 4, 14, 9, 0, 0) / 1000,
           categories: ['Science'],
         },
         {
@@ -84,7 +84,7 @@ describe('queries', () => {
           title: 'Sports Update',
           url: 'https://cnn.com/2',
           summary: 'Football results',
-          published_at: '2026-05-14T08:00:00Z',
+          published_at: Date.UTC(2026, 4, 14, 8, 0, 0) / 1000,
         },
       ]);
     });
@@ -114,7 +114,7 @@ describe('queries', () => {
 
     it('should filter by date range', async () => {
       const articles = await getArticles(env.DB, {
-        from: '2026-05-14T09:30:00Z',
+        from: Date.UTC(2026, 4, 14, 9, 30, 0) / 1000,
       });
       expect(articles).toHaveLength(1);
       expect(articles[0].title).toBe('AI Breakthrough');

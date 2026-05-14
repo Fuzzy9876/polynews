@@ -3,7 +3,7 @@ export interface ScraperResult {
   title: string;
   url: string;
   summary?: string;
-  published_at?: string;
+  published_at?: number;
   categories?: string[];
 }
 

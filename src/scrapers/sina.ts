@@ -32,10 +32,14 @@ export class SinaScraper implements Scraper {
         title,
         summary,
         url: `https://wap.cj.sina.cn/pc/7x24/${item.id}`,
-        published_at: item.update_time,
+        published_at: this.parseDateTime(item.update_time),
         categories: item.tag.map((t) => t.name),
       };
     });
+  }
+
+  private parseDateTime(dateTimeStr: string): number {
+    return Math.floor(new Date(dateTimeStr).getTime() / 1000);
   }
 
   private extractTitleAndSummary(richText: string): { title: string; summary: string } {

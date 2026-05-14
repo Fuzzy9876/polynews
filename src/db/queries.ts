@@ -6,7 +6,7 @@ export interface Article {
   title: string;
   url: string;
   summary: string | null;
-  published_at: string | null;
+  published_at: number | null;
   categories?: string[];
 }
 
@@ -20,8 +20,8 @@ export interface ArticleFilter {
   source?: string;
   category?: string;
   q?: string;
-  from?: string;
-  to?: string;
+  from?: number;
+  to?: number;
 }
 
 export async function getArticles(db: D1Database, filter: ArticleFilter = {}): Promise<Article[]> {
@@ -120,7 +120,7 @@ export async function insertArticles(
     title: string;
     url: string;
     summary?: string;
-    published_at?: string;
+    published_at?: number;
     categories?: string[];
   }[]
 ): Promise<number> {

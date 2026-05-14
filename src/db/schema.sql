@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS articles (
   title TEXT NOT NULL,
   url TEXT NOT NULL UNIQUE,
   summary TEXT,
-  published_at TEXT
+  published_at INTEGER
 );
 
 -- News categories table
