@@ -1,17 +1,17 @@
 import { scrapers } from './scrapers';
 import { insertArticles } from './db/queries';
+import { handleApiRequest } from './api/routes';
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const url = new URL(request.url);
-		switch (url.pathname) {
-			case '/message':
-				return new Response('Hello, World!');
-			case '/random':
-				return new Response(crypto.randomUUID());
-			default:
-				return new Response('Not Found', { status: 404 });
+
+		if (url.pathname.startsWith('/api/')) {
+			const response = await handleApiRequest(request, env.DB);
+			return response ?? new Response('Not Found', { status: 404 });
 		}
+
+		return new Response('Not Found', { status: 404 });
 	},
 
 	async scheduled(_event, env, ctx) {

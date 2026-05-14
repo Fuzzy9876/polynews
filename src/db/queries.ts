@@ -22,7 +22,7 @@ export interface ArticleFilter {
   to?: number;
 }
 
-export async function getArticles(db: D1Database, filter: ArticleFilter = {}): Promise<Article[]> {
+export async function getArticles(db: D1Database, filter: ArticleFilter = {}, limit?: number, offset?: number): Promise<Article[]> {
   let query = `
     SELECT DISTINCT a.id, a.source, a.title, a.url, a.summary, a.published_at
     FROM articles a
@@ -65,6 +65,16 @@ export async function getArticles(db: D1Database, filter: ArticleFilter = {}): P
   }
 
   query += ' ORDER BY a.published_at DESC';
+
+  if (limit !== undefined) {
+    query += ' LIMIT ?';
+    params.push(limit);
+  }
+
+  if (offset !== undefined) {
+    query += ' OFFSET ?';
+    params.push(offset);
+  }
 
   const { results } = await db.prepare(query).bind(...params).run<Article>();
 

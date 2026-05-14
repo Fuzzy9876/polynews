@@ -1,5 +1,5 @@
 export interface Article {
-    category: string;
+    categories: string[];
     id: string;
     publishedAt: number;
     source: string;
