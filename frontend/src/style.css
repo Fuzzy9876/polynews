@@ -66,25 +66,36 @@ body::before {
 
 /* --- Masonry Layout --- */
 .masonry {
-  column-count: 1;
-  column-gap: 1.25rem;
+  position: relative;
+}
+
+.masonry-sizer {
+  height: 0;
+  overflow: hidden;
+}
+
+.masonry-item {
+  margin-bottom: 20px;
+}
+
+/* gutter = 20px, sizer = (container - (cols-1)*gutter) / cols */
+.masonry-sizer,
+.masonry-item {
+  width: 100%;
 }
 
 @media (min-width: 768px) {
-  .masonry {
-    column-count: 2;
+  .masonry-sizer,
+  .masonry-item {
+    width: calc(50% - 10px);
   }
 }
 
 @media (min-width: 1280px) {
-  .masonry {
-    column-count: 3;
+  .masonry-sizer,
+  .masonry-item {
+    width: calc(33.333% - 13.33px);
   }
-}
-
-.masonry-item {
-  break-inside: avoid;
-  margin-bottom: 1.25rem;
 }
 
 /* --- Scrollbar --- */

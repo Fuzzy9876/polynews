@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import Masonry from 'masonry-layout';
 import type { Article } from '@shared/types';
 import ArticleCard from './ArticleCard.vue';
 
@@ -17,6 +18,39 @@ const emit = defineEmits<{
   clearCategory: [];
 }>();
 
+// Masonry
+const masonryContainer = ref<HTMLElement>();
+let msnry: Masonry | null = null;
+
+function initMasonry() {
+  if (!masonryContainer.value) return;
+  msnry?.destroy?.();
+  msnry = new Masonry(masonryContainer.value, {
+    itemSelector: '.masonry-item',
+    columnWidth: '.masonry-sizer',
+    horizontalOrder: true,
+    gutter: 20,
+    transitionDuration: '0.3s',
+  });
+}
+
+// Initialize Masonry when first articles arrive (container becomes visible)
+watch(
+  () => props.articles.length,
+  (newLen, oldLen) => {
+    if (newLen > 0 && oldLen === 0) {
+      // First data: init Masonry on visible container
+      nextTick(() => initMasonry());
+    } else if (newLen > 0) {
+      // Subsequent updates: relayout
+      nextTick(() => msnry?.layout?.());
+    }
+  },
+);
+
+onUnmounted(() => msnry?.destroy?.());
+
+// Infinite scroll
 const sentinel = ref<HTMLElement>();
 let observer: IntersectionObserver | null = null;
 
@@ -80,8 +114,11 @@ onUnmounted(() => observer?.disconnect());
       <p class="empty-hint">请稍后再来，或尝试切换筛选条件</p>
     </div>
 
-    <!-- Masonry grid with transition -->
-    <TransitionGroup v-else name="card" tag="div" class="masonry">
+    <!-- Masonry grid -->
+    <div v-show="articles.length > 0 || loading" ref="masonryContainer" class="masonry">
+      <!-- Sizer element for column width -->
+      <div class="masonry-sizer"></div>
+
       <ArticleCard
         v-for="article in articles"
         :key="article.id"
@@ -102,7 +139,7 @@ onUnmounted(() => observer?.disconnect());
           </div>
         </div>
       </template>
-    </TransitionGroup>
+    </div>
 
     <!-- Infinite scroll sentinel -->
     <div ref="sentinel" class="sentinel">
@@ -216,16 +253,6 @@ onUnmounted(() => observer?.disconnect());
   font-size: 0.8125rem;
   margin-top: 0.5rem;
   opacity: 0.7;
-}
-
-/* Card enter animation */
-.card-enter-active {
-  transition: all 0.4s ease;
-}
-
-.card-enter-from {
-  opacity: 0;
-  transform: translateY(-20px);
 }
 
 /* Skeleton */
