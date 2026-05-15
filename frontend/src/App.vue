@@ -2,15 +2,12 @@
 import { useTheme } from './composables/useTheme';
 import { useArticles } from './composables/useArticles';
 import AppHeader from './components/AppHeader.vue';
-import FilterBar from './components/FilterBar.vue';
 import MasonryGrid from './components/MasonryGrid.vue';
 import BackToTop from './components/BackToTop.vue';
 
 const { isDark, toggleTheme } = useTheme();
 const {
   articles,
-  sources,
-  categories,
   loading,
   hasMore,
   selectedSource,
@@ -18,6 +15,7 @@ const {
   setSource,
   setCategory,
   loadMore,
+  clearFilters,
 } = useArticles();
 </script>
 
@@ -25,19 +23,16 @@ const {
   <div class="app-root">
     <AppHeader :is-dark="isDark" @toggle-theme="toggleTheme" />
     <main class="main-content">
-      <FilterBar
-        :sources="sources"
-        :categories="categories"
-        :selected-source="selectedSource"
-        :selected-category="selectedCategory"
-        @select-source="setSource"
-        @select-category="setCategory"
-      />
       <MasonryGrid
         :articles="articles"
         :loading="loading"
         :has-more="hasMore"
+        :selected-source="selectedSource"
+        :selected-category="selectedCategory"
         @load-more="loadMore"
+        @filter-source="setSource"
+        @filter-category="setCategory"
+        @clear-filters="clearFilters"
       />
     </main>
     <BackToTop />

@@ -75,6 +75,11 @@ export function useArticles() {
     }
   }
 
+  function clearFilters() {
+    selectedSource.value = '';
+    selectedCategory.value = '';
+  }
+
   return {
     articles,
     sources,
@@ -86,5 +91,6 @@ export function useArticles() {
     setSource,
     setCategory,
     loadMore,
+    clearFilters,
   };
 }

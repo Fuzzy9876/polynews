@@ -6,15 +6,38 @@ defineProps<{
   articles: Article[];
   loading: boolean;
   hasMore: boolean;
+  selectedSource: string;
+  selectedCategory: string;
 }>();
 
 defineEmits<{
   loadMore: [];
+  filterSource: [source: string];
+  filterCategory: [category: string];
+  clearFilters: [];
 }>();
 </script>
 
 <template>
   <div>
+    <!-- Active filter bar -->
+    <div v-if="selectedSource || selectedCategory" class="filter-status">
+      <span class="filter-label">筛选中:</span>
+      <span v-if="selectedSource" class="filter-tag source-tag">
+        {{ selectedSource }}
+      </span>
+      <span v-if="selectedCategory" class="filter-tag category-tag">
+        {{ selectedCategory }}
+      </span>
+      <button class="clear-btn" @click="$emit('clearFilters')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        清除筛选
+      </button>
+    </div>
+
     <!-- Empty state -->
     <div v-if="!loading && articles.length === 0" class="empty-state">
       <svg
@@ -44,6 +67,8 @@ defineEmits<{
         v-for="article in articles"
         :key="article.id"
         :article="article"
+        @filter-source="(s) => $emit('filterSource', s)"
+        @filter-category="(c) => $emit('filterCategory', c)"
       />
 
       <!-- Loading skeletons -->
@@ -69,6 +94,65 @@ defineEmits<{
 </template>
 
 <style scoped>
+/* Filter status bar */
+.filter-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.625rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.filter-label {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.filter-tag {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.source-tag {
+  background: var(--accent);
+  color: white;
+}
+
+.category-tag {
+  background: var(--accent-teal);
+  color: white;
+}
+
+.clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.clear-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;
