@@ -93,6 +93,54 @@ describe('queries', () => {
       expect(slugs).toContain('ai-machine-learning');
       expect(slugs).toContain('c-programming');
     });
+
+    it('should handle category names that produce empty slugs', async () => {
+      const count = await insertArticles(env.DB, [
+        {
+          source: 'CNN',
+          title: 'Test',
+          url: 'https://example.com/1',
+          categories: ['&', '+++'],
+        },
+      ]);
+      expect(count).toBe(1);
+
+      const categories = await getCategories(env.DB);
+      expect(categories).toHaveLength(2);
+      // All slugs should be non-empty
+      for (const cat of categories) {
+        expect(cat.slug.length).toBeGreaterThan(0);
+      }
+    });
+
+    it('should silently ignore duplicate URLs', async () => {
+      await insertArticles(env.DB, [
+        { source: 'CNN', title: 'Original', url: 'https://example.com/1' },
+      ]);
+      const count = await insertArticles(env.DB, [
+        { source: 'BBC', title: 'Updated', url: 'https://example.com/1' },
+      ]);
+      expect(count).toBe(0);
+
+      const articles = await getArticles(env.DB);
+      expect(articles).toHaveLength(1);
+      expect(articles[0].title).toBe('Original');
+    });
+
+    it('should handle a large batch of articles', async () => {
+      const articles = Array.from({ length: 200 }, (_, i) => ({
+        source: 'CNN',
+        title: `Article ${i}`,
+        url: `https://example.com/${i}`,
+        categories: i % 2 === 0 ? ['Even'] : ['Odd'],
+      }));
+
+      const count = await insertArticles(env.DB, articles);
+      expect(count).toBe(200);
+
+      const stored = await getArticles(env.DB);
+      expect(stored).toHaveLength(200);
+    });
   });
 
   describe('getArticles', () => {
@@ -200,6 +248,70 @@ describe('queries', () => {
 
       const sportsArticle = articles.find((a) => a.title === 'Sports Update');
       expect(sportsArticle?.categories).toEqual([]);
+    });
+
+    it('should not be vulnerable to SQL injection via source filter', async () => {
+      const articles = await getArticles(env.DB, {
+        source: "'; DROP TABLE articles; --",
+      });
+      expect(articles).toEqual([]);
+
+      // Table should still exist
+      const allArticles = await getArticles(env.DB);
+      expect(allArticles).toHaveLength(3);
+    });
+
+    it('should not be vulnerable to SQL injection via category filter', async () => {
+      const articles = await getArticles(env.DB, {
+        category: "'; DROP TABLE categories; --",
+      });
+      expect(articles).toEqual([]);
+
+      const allArticles = await getArticles(env.DB);
+      expect(allArticles).toHaveLength(3);
+    });
+
+    it('should not be vulnerable to SQL injection via q filter', async () => {
+      const articles = await getArticles(env.DB, {
+        q: "'; DROP TABLE articles; --",
+      });
+      expect(articles).toEqual([]);
+
+      const allArticles = await getArticles(env.DB);
+      expect(allArticles).toHaveLength(3);
+    });
+
+    it('should return empty for very large offset', async () => {
+      const articles = await getArticles(env.DB, {}, 50, 999999);
+      expect(articles).toEqual([]);
+    });
+
+    it('should return empty for non-existent source', async () => {
+      const articles = await getArticles(env.DB, { source: 'NonExistent' });
+      expect(articles).toEqual([]);
+    });
+
+    it('should return empty for non-existent category', async () => {
+      const articles = await getArticles(env.DB, { category: 'nonexistent' });
+      expect(articles).toEqual([]);
+    });
+
+    it('should handle articles with multiple categories', async () => {
+      await insertArticles(env.DB, [
+        {
+          source: 'CNN',
+          title: 'Multi Category',
+          url: 'https://example.com/multi',
+          categories: ['Technology', 'Science', 'Business'],
+        },
+      ]);
+
+      const articles = await getArticles(env.DB, { source: 'CNN' });
+      const multi = articles.find((a) => a.title === 'Multi Category');
+      expect(multi?.categories).toHaveLength(3);
+      expect(multi?.categories).toContain('Technology');
+      expect(multi?.categories).toContain('Science');
+      expect(multi?.categories).toContain('Business');
     });
   });
 

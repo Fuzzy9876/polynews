@@ -31,11 +31,12 @@ export async function handleGetArticles(request: Request, db: D1Database): Promi
         const response: ArticlesResponse = { success: true, data, hasMore };
         return jsonResponse(response);
     } catch (error) {
+        console.error('handleGetArticles error:', error);
         const response: ArticlesResponse = {
             success: false,
             data: [],
             hasMore: false,
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: 'Internal server error',
         };
         return jsonResponse(response, 500);
     }
@@ -47,10 +48,11 @@ export async function handleGetCategories(db: D1Database): Promise<Response> {
         const response: CategoriesResponse = { success: true, data: rows.map((r) => r.name) };
         return jsonResponse(response);
     } catch (error) {
+        console.error('handleGetCategories error:', error);
         const response: CategoriesResponse = {
             success: false,
             data: [],
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: 'Internal server error',
         };
         return jsonResponse(response, 500);
     }
@@ -62,10 +64,11 @@ export async function handleGetSources(db: D1Database): Promise<Response> {
         const response: SourcesResponse = { success: true, data };
         return jsonResponse(response);
     } catch (error) {
+        console.error('handleGetSources error:', error);
         const response: SourcesResponse = {
             success: false,
             data: [],
-            error: error instanceof Error ? error.message : 'Unknown error',
+            error: 'Internal server error',
         };
         return jsonResponse(response, 500);
     }

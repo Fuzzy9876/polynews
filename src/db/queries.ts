@@ -24,18 +24,21 @@ export interface ArticleFilter {
 
 export async function getArticles(db: D1Database, filter: ArticleFilter = {}, limit?: number, offset?: number): Promise<Article[]> {
   let query = `
-    SELECT DISTINCT a.id, a.source, a.title, a.url, a.summary, a.published_at
+    SELECT a.id, a.source, a.title, a.url, a.summary, a.published_at,
+           GROUP_CONCAT(c.name) AS category_names
     FROM articles a
+    LEFT JOIN article_categories ac ON a.id = ac.article_id
+    LEFT JOIN categories c ON ac.category_id = c.id
   `;
   const conditions: string[] = [];
   const params: unknown[] = [];
 
   if (filter.category) {
-    query += `
-      INNER JOIN article_categories ac ON a.id = ac.article_id
-      INNER JOIN categories c ON ac.category_id = c.id
-    `;
-    conditions.push('c.slug = ?');
+    conditions.push(`EXISTS (
+      SELECT 1 FROM article_categories ac2
+      INNER JOIN categories c2 ON ac2.category_id = c2.id
+      WHERE ac2.article_id = a.id AND c2.slug = ?
+    )`);
     params.push(filter.category);
   }
 
@@ -64,7 +67,7 @@ export async function getArticles(db: D1Database, filter: ArticleFilter = {}, li
     query += ' WHERE ' + conditions.join(' AND ');
   }
 
-  query += ' ORDER BY a.published_at DESC';
+  query += ' GROUP BY a.id ORDER BY a.published_at DESC';
 
   if (limit !== undefined) {
     query += ' LIMIT ?';
@@ -76,36 +79,28 @@ export async function getArticles(db: D1Database, filter: ArticleFilter = {}, li
     params.push(offset);
   }
 
-  const { results } = await db.prepare(query).bind(...params).run<Article>();
+  const { results } = await db.prepare(query).bind(...params).run<{
+    id: number;
+    source: string;
+    title: string;
+    url: string;
+    summary: string | null;
+    published_at: number | null;
+    category_names: string | null;
+  }>();
 
   if (!results || results.length === 0) {
     return [];
   }
 
-  const articleIds = results.map((a) => a.id);
-  const placeholders = articleIds.map(() => '?').join(',');
-  const { results: categoryRows } = await db
-    .prepare(
-      `SELECT ac.article_id, c.name
-       FROM article_categories ac
-       INNER JOIN categories c ON ac.category_id = c.id
-       WHERE ac.article_id IN (${placeholders})`
-    )
-    .bind(...articleIds)
-    .run<{ article_id: number; name: string }>();
-
-  const categoryMap = new Map<number, string[]>();
-  if (categoryRows) {
-    for (const row of categoryRows) {
-      const existing = categoryMap.get(row.article_id) || [];
-      existing.push(row.name);
-      categoryMap.set(row.article_id, existing);
-    }
-  }
-
-  return results.map((article) => ({
-    ...article,
-    categories: categoryMap.get(article.id) || [],
+  return results.map((row) => ({
+    id: row.id,
+    source: row.source,
+    title: row.title,
+    url: row.url,
+    summary: row.summary,
+    published_at: row.published_at,
+    categories: row.category_names ? row.category_names.split(',') : [],
   }));
 }
 
@@ -149,11 +144,19 @@ export async function insertArticles(
   const insertResults = await db.batch(insertStmts);
 
   // Step 2: Collect newly inserted articles and their categories
-  const categorySlug = (name: string) =>
-    name
+  const categorySlug = (name: string) => {
+    const slug = name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
+    if (slug) return slug;
+    // Fallback: generate a deterministic unique slug from the original name
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+    }
+    return `cat-${Math.abs(hash).toString(36)}`;
+  };
 
   const uniqueCategories = new Map<string, string>(); // name -> slug
   const articleCategories: { articleId: number; categoryNames: string[] }[] = [];

@@ -27,3 +27,5 @@ CREATE TABLE IF NOT EXISTS article_categories (
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles(published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_articles_source ON articles(source);
+CREATE INDEX IF NOT EXISTS idx_articles_source_published_at ON articles(source, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_article_categories_category_id ON article_categories(category_id);
