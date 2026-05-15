@@ -168,3 +168,6 @@ dist
 
 # Frontend build output (rebuilt on deploy)
 frontend/node_modules/
+
+# Assets
+public/Assets
