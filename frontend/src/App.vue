@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, nextTick } from 'vue';
+import { watch } from 'vue';
 import { useTheme } from './composables/useTheme';
 import { useAutoRefresh } from './composables/useAutoRefresh';
 import { useArticles } from './composables/useArticles';
@@ -25,13 +25,7 @@ const {
   refresh,
 } = useArticles();
 
-// Scroll position preservation during refresh
-let savedScrollY = 0;
-let savedDocHeight = 0;
-
 function onRefresh() {
-  savedScrollY = window.scrollY;
-  savedDocHeight = document.documentElement.scrollHeight;
   refresh();
 }
 
@@ -40,13 +34,7 @@ function onRefresh() {
 
 watch(refreshing, (val, oldVal) => {
   if (oldVal && !val) {
-    nextTick(() => {
-      const newDocHeight = document.documentElement.scrollHeight;
-      const delta = newDocHeight - savedDocHeight;
-      if (delta > 0) {
-        window.scrollTo(0, savedScrollY + delta);
-      }
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 });
 
