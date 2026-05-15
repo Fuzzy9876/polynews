@@ -42,8 +42,11 @@ watch(
       // First data: init Masonry on visible container
       nextTick(() => initMasonry());
     } else if (newLen > 0) {
-      // Subsequent updates: relayout
-      nextTick(() => msnry?.layout?.());
+      // Subsequent updates: reload items from DOM and relayout
+      nextTick(() => {
+        msnry?.reloadItems?.();
+        msnry?.layout?.();
+      });
     }
   },
 );
