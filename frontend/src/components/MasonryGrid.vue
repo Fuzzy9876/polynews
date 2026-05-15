@@ -7,6 +7,7 @@ const props = defineProps<{
   articles: Article[];
   loading: boolean;
   hasMore: boolean;
+  refreshing: boolean;
   selectedCategory: string;
 }>();
 
@@ -49,6 +50,13 @@ onUnmounted(() => observer?.disconnect());
       </button>
     </div>
 
+    <!-- Refresh indicator -->
+    <Transition name="fade">
+      <div v-if="refreshing" class="refresh-bar">
+        <div class="refresh-bar-inner"></div>
+      </div>
+    </Transition>
+
     <!-- Empty state -->
     <div v-if="!loading && articles.length === 0" class="empty-state">
       <svg
@@ -72,8 +80,8 @@ onUnmounted(() => observer?.disconnect());
       <p class="empty-hint">请稍后再来，或尝试切换筛选条件</p>
     </div>
 
-    <!-- Masonry grid -->
-    <div v-else class="masonry">
+    <!-- Masonry grid with transition -->
+    <TransitionGroup v-else name="card" tag="div" class="masonry">
       <ArticleCard
         v-for="article in articles"
         :key="article.id"
@@ -94,7 +102,7 @@ onUnmounted(() => observer?.disconnect());
           </div>
         </div>
       </template>
-    </div>
+    </TransitionGroup>
 
     <!-- Infinite scroll sentinel -->
     <div ref="sentinel" class="sentinel">
@@ -158,6 +166,32 @@ onUnmounted(() => observer?.disconnect());
   color: var(--accent);
 }
 
+/* Refresh indicator bar */
+.refresh-bar {
+  height: 2px;
+  margin-bottom: 1rem;
+  border-radius: 1px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.refresh-bar-inner {
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: refresh-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes refresh-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -182,6 +216,16 @@ onUnmounted(() => observer?.disconnect());
   font-size: 0.8125rem;
   margin-top: 0.5rem;
   opacity: 0.7;
+}
+
+/* Card enter animation */
+.card-enter-active {
+  transition: all 0.4s ease;
+}
+
+.card-enter-from {
+  opacity: 0;
+  transform: translateY(-20px);
 }
 
 /* Skeleton */

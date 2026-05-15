@@ -10,22 +10,27 @@ const articles = ref<Article[]>([]);
 const sources = ref<string[]>([]);
 const categories = ref<string[]>([]);
 const loading = ref(false);
+const refreshing = ref(false);
 const hasMore = ref(true);
 const selectedSource = ref('');
 const selectedCategory = ref('');
 const currentPage = ref(1);
 
+async function fetchPageData(page: number): Promise<ArticlesResponse | null> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (selectedSource.value) params.set('source', selectedSource.value);
+  if (selectedCategory.value) params.set('category', selectedCategory.value);
+
+  const res = await fetch(`/api/articles?${params}`);
+  const json: ArticlesResponse = await res.json();
+  return json.success ? json : null;
+}
+
 async function fetchArticles(page: number, append = false) {
   loading.value = true;
   try {
-    const params = new URLSearchParams({ page: String(page) });
-    if (selectedSource.value) params.set('source', selectedSource.value);
-    if (selectedCategory.value) params.set('category', selectedCategory.value);
-
-    const res = await fetch(`/api/articles?${params}`);
-    const json: ArticlesResponse = await res.json();
-
-    if (json.success) {
+    const json = await fetchPageData(page);
+    if (json) {
       if (append) {
         articles.value.push(...json.data);
       } else {
@@ -48,6 +53,24 @@ async function fetchFilters() {
   ]);
   if (srcRes.success) sources.value = srcRes.data;
   if (catRes.success) categories.value = catRes.data;
+}
+
+async function refresh() {
+  if (refreshing.value) return;
+  refreshing.value = true;
+  try {
+    const existingIds = new Set(articles.value.map((a) => a.id));
+    const json = await fetchPageData(1);
+    if (json) {
+      const newArticles = json.data.filter((a) => !existingIds.has(a.id));
+      if (newArticles.length > 0) {
+        articles.value = [...newArticles, ...articles.value];
+      }
+      hasMore.value = json.hasMore;
+    }
+  } finally {
+    refreshing.value = false;
+  }
 }
 
 export function useArticles() {
@@ -84,6 +107,7 @@ export function useArticles() {
     sources,
     categories,
     loading,
+    refreshing,
     hasMore,
     selectedSource,
     selectedCategory,
@@ -91,5 +115,6 @@ export function useArticles() {
     setCategory,
     loadMore,
     clearCategory,
+    refresh,
   };
 }

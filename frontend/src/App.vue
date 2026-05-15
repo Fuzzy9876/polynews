@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { watch, nextTick } from 'vue';
 import { useTheme } from './composables/useTheme';
+import { useAutoRefresh } from './composables/useAutoRefresh';
 import { useArticles } from './composables/useArticles';
 import AppHeader from './components/AppHeader.vue';
 import FilterBar from './components/FilterBar.vue';
@@ -11,6 +13,7 @@ const {
   articles,
   sources,
   loading,
+  refreshing,
   hasMore,
   selectedSource,
   selectedCategory,
@@ -18,12 +21,46 @@ const {
   setCategory,
   loadMore,
   clearCategory,
+  refresh,
 } = useArticles();
+
+// Scroll position preservation during refresh
+let savedScrollY = 0;
+let savedDocHeight = 0;
+
+function onRefresh() {
+  savedScrollY = window.scrollY;
+  savedDocHeight = document.documentElement.scrollHeight;
+  refresh();
+}
+
+// Expose for console testing: call testRefresh() in browser DevTools
+(window as any).testRefresh = onRefresh;
+
+watch(refreshing, (val, oldVal) => {
+  if (oldVal && !val) {
+    nextTick(() => {
+      const newDocHeight = document.documentElement.scrollHeight;
+      const delta = newDocHeight - savedDocHeight;
+      if (delta > 0) {
+        window.scrollTo(0, savedScrollY + delta);
+      }
+    });
+  }
+});
+
+const { interval: refreshInterval, setInterval: setRefreshInterval } =
+  useAutoRefresh(onRefresh);
 </script>
 
 <template>
   <div class="app-root">
-    <AppHeader :is-dark="isDark" @toggle-theme="toggleTheme" />
+    <AppHeader
+      :is-dark="isDark"
+      :refresh-interval="refreshInterval"
+      @toggle-theme="toggleTheme"
+      @set-refresh-interval="setRefreshInterval"
+    />
     <main class="main-content">
       <FilterBar
         :sources="sources"
@@ -34,6 +71,7 @@ const {
         :articles="articles"
         :loading="loading"
         :has-more="hasMore"
+        :refreshing="refreshing"
         :selected-category="selectedCategory"
         @load-more="loadMore"
         @filter-category="setCategory"
