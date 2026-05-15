@@ -22,7 +22,7 @@ function updateClock() {
 
 onMounted(() => {
   updateClock();
-  clockTimer = setInterval(updateClock, 1000);
+  clockTimer = setInterval(updateClock, 200);
 });
 
 onUnmounted(() => {
