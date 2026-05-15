@@ -1,19 +1,37 @@
 <script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 import type { Article } from '@shared/types';
 import ArticleCard from './ArticleCard.vue';
 
-defineProps<{
+const props = defineProps<{
   articles: Article[];
   loading: boolean;
   hasMore: boolean;
   selectedCategory: string;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   loadMore: [];
   filterCategory: [category: string];
   clearCategory: [];
 }>();
+
+const sentinel = ref<HTMLElement>();
+let observer: IntersectionObserver | null = null;
+
+onMounted(() => {
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting && props.hasMore && !props.loading) {
+        emit('loadMore');
+      }
+    },
+    { rootMargin: '200px' },
+  );
+  if (sentinel.value) observer.observe(sentinel.value);
+});
+
+onUnmounted(() => observer?.disconnect());
 </script>
 
 <template>
@@ -63,8 +81,8 @@ defineEmits<{
         @filter-category="(c) => $emit('filterCategory', c)"
       />
 
-      <!-- Loading skeletons -->
-      <template v-if="loading">
+      <!-- Loading skeletons (initial load) -->
+      <template v-if="loading && articles.length === 0">
         <div v-for="n in 6" :key="'skeleton-' + n" class="masonry-item">
           <div class="skeleton-card">
             <div class="skeleton-line skeleton-badge"></div>
@@ -78,9 +96,12 @@ defineEmits<{
       </template>
     </div>
 
-    <!-- Load more -->
-    <div v-if="hasMore && !loading && articles.length > 0" class="load-more-wrap">
-      <button class="load-more-btn" @click="$emit('loadMore')">加载更多</button>
+    <!-- Infinite scroll sentinel -->
+    <div ref="sentinel" class="sentinel">
+      <div v-if="loading && articles.length > 0" class="loading-spinner">
+        <div class="spinner"></div>
+        <span>正在加载...</span>
+      </div>
     </div>
   </div>
 </template>
@@ -209,28 +230,33 @@ defineEmits<{
   margin-top: 0.375rem;
 }
 
-/* Load more */
-.load-more-wrap {
+/* Infinite scroll sentinel */
+.sentinel {
+  padding: 2rem 0;
+}
+
+.loading-spinner {
   display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 2rem;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  transition: color 0.3s ease;
 }
 
-.load-more-btn {
-  padding: 0.625rem 2rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-family: var(--font-body);
-  cursor: pointer;
-  transition: all 0.2s ease;
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
 }
 
-.load-more-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: white;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>
