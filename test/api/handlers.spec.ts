@@ -47,7 +47,7 @@ describe('API endpoints', () => {
         });
 
         it('filters by category', async () => {
-            const res = await SELF.fetch('http://localhost/api/articles?category=tech');
+            const res = await SELF.fetch('http://localhost/api/articles?category=Tech');
             const body = await res.json<ArticlesResponse>();
             expect(body.success).toBe(true);
             expect(body.data).toHaveLength(5);

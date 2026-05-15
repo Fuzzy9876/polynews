@@ -184,7 +184,7 @@ describe('queries', () => {
     });
 
     it('should filter by category', async () => {
-      const articles = await getArticles(env.DB, { category: 'technology' });
+      const articles = await getArticles(env.DB, { category: 'Technology' });
       expect(articles).toHaveLength(1);
       expect(articles[0].title).toBe('AI Breakthrough');
     });
@@ -223,7 +223,7 @@ describe('queries', () => {
     it('should combine source and category filters', async () => {
       const articles = await getArticles(env.DB, {
         source: 'CNN',
-        category: 'technology',
+        category: 'Technology',
       });
       expect(articles).toHaveLength(1);
       expect(articles[0].title).toBe('AI Breakthrough');

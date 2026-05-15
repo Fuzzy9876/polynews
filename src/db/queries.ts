@@ -37,7 +37,7 @@ export async function getArticles(db: D1Database, filter: ArticleFilter = {}, li
     conditions.push(`EXISTS (
       SELECT 1 FROM article_categories ac2
       INNER JOIN categories c2 ON ac2.category_id = c2.id
-      WHERE ac2.article_id = a.id AND c2.slug = ?
+      WHERE ac2.article_id = a.id AND c2.name = ?
     )`);
     params.push(filter.category);
   }
