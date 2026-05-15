@@ -15,6 +15,7 @@ const hasMore = ref(true);
 const selectedSource = ref('');
 const selectedCategory = ref('');
 const currentPage = ref(1);
+const listVersion = ref(0);
 
 async function fetchPageData(page: number): Promise<ArticlesResponse | null> {
   const params = new URLSearchParams({ page: String(page) });
@@ -35,6 +36,7 @@ async function fetchArticles(page: number, append = false) {
         articles.value.push(...json.data);
       } else {
         articles.value = json.data;
+        listVersion.value++;
       }
       hasMore.value = json.hasMore;
       currentPage.value = page;
@@ -111,6 +113,7 @@ export function useArticles() {
     hasMore,
     selectedSource,
     selectedCategory,
+    listVersion,
     setSource,
     setCategory,
     loadMore,

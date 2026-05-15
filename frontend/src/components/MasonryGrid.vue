@@ -10,6 +10,7 @@ const props = defineProps<{
   hasMore: boolean;
   refreshing: boolean;
   selectedCategory: string;
+  listVersion: number;
 }>();
 
 const emit = defineEmits<{
@@ -34,15 +35,22 @@ function initMasonry() {
   });
 }
 
-// Initialize Masonry when first articles arrive (container becomes visible)
+// Articles fully replaced (switch source/category) → destroy + recreate Masonry
+watch(
+  () => props.listVersion,
+  () => {
+    nextTick(() => initMasonry());
+  },
+);
+
+// Articles appended (infinite scroll) → discover new items + relayout
 watch(
   () => props.articles.length,
   (newLen, oldLen) => {
-    if (newLen > 0 && oldLen === 0) {
-      // First data: init Masonry on visible container
-      nextTick(() => initMasonry());
-    } else if (newLen > 0) {
-      // Subsequent updates: reload items from DOM and relayout
+    if (newLen === 0) {
+      msnry?.destroy?.();
+      msnry = null;
+    } else if (newLen > oldLen && msnry) {
       nextTick(() => {
         msnry?.reloadItems?.();
         msnry?.layout?.();

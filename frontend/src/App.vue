@@ -17,6 +17,7 @@ const {
   hasMore,
   selectedSource,
   selectedCategory,
+  listVersion,
   setSource,
   setCategory,
   loadMore,
@@ -73,6 +74,7 @@ const { interval: refreshInterval, setInterval: setRefreshInterval } =
         :has-more="hasMore"
         :refreshing="refreshing"
         :selected-category="selectedCategory"
+        :list-version="listVersion"
         @load-more="loadMore"
         @filter-category="setCategory"
         @clear-category="clearCategory"
