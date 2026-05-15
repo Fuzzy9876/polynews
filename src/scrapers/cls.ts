@@ -34,7 +34,7 @@ export class ClsScraper implements Scraper {
       summary: this.cleanSummary(item.content),
       url: item.shareurl,
       published_at: item.ctime,
-      categories: item.subjects.map((s) => s.subject_name),
+      categories: (item.subjects || []).map((s) => s.subject_name),
     }));
   }
 
