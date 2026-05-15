@@ -22,9 +22,10 @@ export class SinaScraper implements Scraper {
 
   async scrape(): Promise<ScraperResult[]> {
     const response = await fetch('https://app.cj.sina.com.cn/api/news/pc?size=50');
+    if (!response.ok) throw new Error(`Sina API returned ${response.status}`);
     const data: SinaResponse = await response.json();
 
-    return data.result.data.feed.list.map((item) => {
+    return (data?.result?.data?.feed?.list ?? []).map((item) => {
       const { title, summary } = this.extractTitleAndSummary(item.rich_text);
 
       return {

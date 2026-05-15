@@ -15,6 +15,8 @@ const {
   loading,
   refreshing,
   hasMore,
+  error,
+  filterError,
   selectedSource,
   selectedCategory,
   listVersion,
@@ -28,9 +30,6 @@ const {
 function onRefresh() {
   refresh();
 }
-
-// Expose for console testing: call testRefresh() in browser DevTools
-(window as any).testRefresh = onRefresh;
 
 watch(refreshing, (val, oldVal) => {
   if (oldVal && !val) {
@@ -51,6 +50,12 @@ const { interval: refreshInterval, setInterval: setRefreshInterval } =
       @set-refresh-interval="setRefreshInterval"
     />
     <main class="main-content">
+      <div v-if="error" class="error-banner" role="alert">
+        {{ error }}
+      </div>
+      <div v-if="filterError" class="filter-error" role="alert">
+        {{ filterError }}
+      </div>
       <FilterBar
         :sources="sources"
         :selected-source="selectedSource"
@@ -97,5 +102,38 @@ const { interval: refreshInterval, setInterval: setRefreshInterval } =
     padding-left: 2rem;
     padding-right: 2rem;
   }
+}
+
+.error-banner,
+.filter-error {
+  padding: 0.625rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  margin-bottom: 1rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.error-banner {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.filter-error {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+:root.dark .error-banner {
+  background: #2d1b1b;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+:root.dark .filter-error {
+  background: #2d2416;
+  color: #fcd34d;
+  border-color: #78350f;
 }
 </style>

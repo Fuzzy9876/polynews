@@ -29,9 +29,10 @@ export class ThsScraper implements Scraper {
     const twentyMinutesAgo = Math.floor(Date.now() / 1000) - 20 * 60;
     const url = `https://news.10jqka.com.cn/tapp/news/push/stock/?page=1&tag=&track=website&ctime=${twentyMinutesAgo}`;
     const response = await fetch(url);
+    if (!response.ok) throw new Error(`THS API returned ${response.status}`);
     const data: ThsResponse = await response.json();
 
-    return data.data.list.map((item) => ({
+    return (data?.data?.list ?? []).map((item) => ({
       source: this.name,
       title: item.title,
       summary: item.digest,

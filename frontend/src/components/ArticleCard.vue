@@ -82,12 +82,14 @@ const relativeTime = computed(() => {
 });
 
 function openArticle() {
-  window.open(props.article.url, '_blank', 'noopener,noreferrer');
+  const url = props.article.url;
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return;
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 </script>
 
 <template>
-  <article class="masonry-item card-wrapper" @click="openArticle">
+  <article class="masonry-item card-wrapper" role="link" tabindex="0" @click="openArticle" @keydown.enter="openArticle">
     <div class="card-inner">
       <span class="source-badge" :style="sourceStyle">
         {{ article.source }}

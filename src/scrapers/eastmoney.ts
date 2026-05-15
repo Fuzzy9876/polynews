@@ -20,9 +20,10 @@ export class EastMoneyScraper implements Scraper {
     const now = Date.now();
     const url = `https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=50&req_trace=${now}&_=${now}`;
     const response = await fetch(url);
+    if (!response.ok) throw new Error(`EastMoney API returned ${response.status}`);
     const data: EastMoneyResponse = await response.json();
 
-    return data.data.fastNewsList.map((item) => ({
+    return (data?.data?.fastNewsList ?? []).map((item) => ({
       source: this.name,
       title: item.title,
       summary: this.cleanSummary(item.summary),

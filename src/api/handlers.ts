@@ -4,15 +4,20 @@ import type { ArticlesResponse, CategoriesResponse, SourcesResponse } from '../.
 const PAGE_SIZE = 50;
 
 function jsonResponse(data: unknown, status = 200): Response {
-    return Response.json(data, { status });
+    return Response.json(data, {
+        status,
+        headers: { 'Cache-Control': 'public, max-age=60' },
+    });
 }
 
 export async function handleGetArticles(request: Request, db: D1Database): Promise<Response> {
     try {
         const url = new URL(request.url);
-        const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
-        const source = url.searchParams.get('source') || undefined;
-        const category = url.searchParams.get('category') || undefined;
+        const page = Math.min(1000, Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1));
+        const rawSource = url.searchParams.get('source') || undefined;
+        const rawCategory = url.searchParams.get('category') || undefined;
+        const source = rawSource && rawSource.length <= 50 ? rawSource : undefined;
+        const category = rawCategory && rawCategory.length <= 50 ? rawCategory : undefined;
 
         const offset = (page - 1) * PAGE_SIZE;
         // Fetch one extra to determine hasMore

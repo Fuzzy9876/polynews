@@ -12,6 +12,8 @@ const categories = ref<string[]>([]);
 const loading = ref(false);
 const refreshing = ref(false);
 const hasMore = ref(true);
+const error = ref<string | null>(null);
+const filterError = ref<string | null>(null);
 const selectedSource = ref('');
 const selectedCategory = ref('');
 const currentPage = ref(1);
@@ -23,12 +25,14 @@ async function fetchPageData(page: number): Promise<ArticlesResponse | null> {
   if (selectedCategory.value) params.set('category', selectedCategory.value);
 
   const res = await fetch(`/api/articles?${params}`);
+  if (!res.ok) throw new Error(`API returned ${res.status}`);
   const json: ArticlesResponse = await res.json();
   return json.success ? json : null;
 }
 
 async function fetchArticles(page: number, append = false) {
   loading.value = true;
+  error.value = null;
   try {
     const json = await fetchPageData(page);
     if (json) {
@@ -41,25 +45,39 @@ async function fetchArticles(page: number, append = false) {
       hasMore.value = json.hasMore;
       currentPage.value = page;
     }
+  } catch (e) {
+    error.value = '加载文章失败，请稍后重试';
+    console.error('fetchArticles failed:', e);
   } finally {
     loading.value = false;
   }
 }
 
 async function fetchFilters() {
-  const [srcRes, catRes] = await Promise.all([
-    fetch('/api/sources').then((r) => r.json() as Promise<SourcesResponse>),
-    fetch('/api/categories').then(
-      (r) => r.json() as Promise<CategoriesResponse>,
-    ),
-  ]);
-  if (srcRes.success) sources.value = srcRes.data;
-  if (catRes.success) categories.value = catRes.data;
+  try {
+    const [srcRes, catRes] = await Promise.all([
+      fetch('/api/sources').then((r) => {
+        if (!r.ok) throw new Error(`Sources API returned ${r.status}`);
+        return r.json() as Promise<SourcesResponse>;
+      }),
+      fetch('/api/categories').then((r) => {
+        if (!r.ok) throw new Error(`Categories API returned ${r.status}`);
+        return r.json() as Promise<CategoriesResponse>;
+      }),
+    ]);
+    if (srcRes.success) sources.value = srcRes.data;
+    if (catRes.success) categories.value = catRes.data;
+    filterError.value = null;
+  } catch (e) {
+    filterError.value = '筛选条件加载失败';
+    console.error('fetchFilters failed:', e);
+  }
 }
 
 async function refresh() {
   if (refreshing.value) return;
   refreshing.value = true;
+  error.value = null;
   try {
     const existingIds = new Set(articles.value.map((a) => a.id));
     const json = await fetchPageData(1);
@@ -70,6 +88,9 @@ async function refresh() {
       }
       hasMore.value = json.hasMore;
     }
+  } catch (e) {
+    error.value = '刷新失败，请稍后重试';
+    console.error('refresh failed:', e);
   } finally {
     refreshing.value = false;
   }
@@ -111,6 +132,8 @@ export function useArticles() {
     loading,
     refreshing,
     hasMore,
+    error,
+    filterError,
     selectedSource,
     selectedCategory,
     listVersion,

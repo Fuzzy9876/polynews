@@ -25,7 +25,7 @@ export interface ArticleFilter {
 export async function getArticles(db: D1Database, filter: ArticleFilter = {}, limit?: number, offset?: number): Promise<Article[]> {
   let query = `
     SELECT a.id, a.source, a.title, a.url, a.summary, a.published_at,
-           GROUP_CONCAT(c.name) AS category_names
+           GROUP_CONCAT(c.name, '|') AS category_names
     FROM articles a
     LEFT JOIN article_categories ac ON a.id = ac.article_id
     LEFT JOIN categories c ON ac.category_id = c.id
@@ -100,7 +100,7 @@ export async function getArticles(db: D1Database, filter: ArticleFilter = {}, li
     url: row.url,
     summary: row.summary,
     published_at: row.published_at,
-    categories: row.category_names ? row.category_names.split(',') : [],
+    categories: row.category_names ? row.category_names.split('|') : [],
   }));
 }
 
@@ -141,7 +141,7 @@ export async function insertArticles(
     );
   }
 
-  const insertResults = await db.batch(insertStmts);
+  const insertResults = await batchChunked(db, insertStmts);
 
   // Step 2: Collect newly inserted articles and their categories
   const categorySlug = (name: string) => {
@@ -181,7 +181,7 @@ export async function insertArticles(
 
   if (articleCategories.length === 0) return insertedCount;
 
-  // Step 3: Batch insert unique categories (if any)
+  // Step 3: Batch insert unique categories (if any), chunked to stay within D1 limits
   if (uniqueCategories.size > 0) {
     const categoryStmts: D1PreparedStatement[] = [];
     for (const [name, slug] of uniqueCategories) {
@@ -189,7 +189,7 @@ export async function insertArticles(
         db.prepare('INSERT OR IGNORE INTO categories (name, slug) VALUES (?, ?)').bind(name, slug)
       );
     }
-    await db.batch(categoryStmts);
+    await batchChunked(db, categoryStmts);
 
     // Step 4: Fetch all category IDs in one query
     const slugs = [...uniqueCategories.values()];
@@ -223,9 +223,30 @@ export async function insertArticles(
     }
 
     if (linkStmts.length > 0) {
-      await db.batch(linkStmts);
+      await batchChunked(db, linkStmts);
     }
   }
 
   return insertedCount;
+}
+
+const BATCH_CHUNK_SIZE = 100;
+
+async function batchChunked(db: D1Database, stmts: D1PreparedStatement[]): Promise<D1Result[]> {
+  const results: D1Result[] = [];
+  for (let i = 0; i < stmts.length; i += BATCH_CHUNK_SIZE) {
+    const chunk = stmts.slice(i, i + BATCH_CHUNK_SIZE);
+    const chunkResults = await db.batch(chunk);
+    results.push(...chunkResults);
+  }
+  return results;
+}
+
+export async function deleteOldArticles(db: D1Database, days: number): Promise<number> {
+  const cutoff = Math.floor(Date.now() / 1000) - days * 86400;
+  const { meta } = await db
+    .prepare('DELETE FROM articles WHERE published_at < ? AND published_at IS NOT NULL')
+    .bind(cutoff)
+    .run();
+  return meta?.changes ?? 0;
 }
