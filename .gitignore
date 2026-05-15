@@ -170,4 +170,4 @@ dist
 frontend/node_modules/
 
 # Assets
-public/Assets
+public/
