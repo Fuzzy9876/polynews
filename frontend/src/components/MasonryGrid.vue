@@ -6,30 +6,23 @@ defineProps<{
   articles: Article[];
   loading: boolean;
   hasMore: boolean;
-  selectedSource: string;
   selectedCategory: string;
 }>();
 
 defineEmits<{
   loadMore: [];
-  filterSource: [source: string];
   filterCategory: [category: string];
-  clearFilters: [];
+  clearCategory: [];
 }>();
 </script>
 
 <template>
   <div>
-    <!-- Active filter bar -->
-    <div v-if="selectedSource || selectedCategory" class="filter-status">
-      <span class="filter-label">筛选中:</span>
-      <span v-if="selectedSource" class="filter-tag source-tag">
-        {{ selectedSource }}
-      </span>
-      <span v-if="selectedCategory" class="filter-tag category-tag">
-        {{ selectedCategory }}
-      </span>
-      <button class="clear-btn" @click="$emit('clearFilters')">
+    <!-- Active category filter bar -->
+    <div v-if="selectedCategory" class="filter-status">
+      <span class="filter-label">分类筛选:</span>
+      <span class="filter-tag">{{ selectedCategory }}</span>
+      <button class="clear-btn" @click="$emit('clearCategory')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
@@ -67,7 +60,6 @@ defineEmits<{
         v-for="article in articles"
         :key="article.id"
         :article="article"
-        @filter-source="(s) => $emit('filterSource', s)"
         @filter-category="(c) => $emit('filterCategory', c)"
       />
 
@@ -119,14 +111,6 @@ defineEmits<{
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-.source-tag {
-  background: var(--accent);
-  color: white;
-}
-
-.category-tag {
   background: var(--accent-teal);
   color: white;
 }

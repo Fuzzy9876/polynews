@@ -8,7 +8,6 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  filterSource: [source: string];
   filterCategory: [category: string];
 }>();
 
@@ -90,11 +89,7 @@ function openArticle() {
 <template>
   <article class="masonry-item card-wrapper" @click="openArticle">
     <div class="card-inner">
-      <span
-        class="source-badge"
-        :style="sourceStyle"
-        @click.stop="emit('filterSource', article.source)"
-      >
+      <span class="source-badge" :style="sourceStyle">
         {{ article.source }}
       </span>
 
@@ -146,12 +141,6 @@ function openArticle() {
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.source-badge:hover {
-  opacity: 0.8;
 }
 
 .card-title {

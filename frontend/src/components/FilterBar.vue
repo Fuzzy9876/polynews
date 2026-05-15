@@ -1,63 +1,34 @@
 <script setup lang="ts">
 defineProps<{
   sources: string[];
-  categories: string[];
   selectedSource: string;
-  selectedCategory: string;
 }>();
 
 defineEmits<{
   selectSource: [source: string];
-  selectCategory: [category: string];
 }>();
 </script>
 
 <template>
   <div class="filter-bar">
-    <!-- Sources -->
-    <div class="filter-row">
-      <span class="filter-label">来源</span>
-      <div class="filter-chips scrollbar-hide">
-        <button
-          class="chip"
-          :class="{ active: selectedSource === '' }"
-          @click="$emit('selectSource', '')"
-        >
-          全部
-        </button>
-        <button
-          v-for="source in sources"
-          :key="source"
-          class="chip"
-          :class="{ active: selectedSource === source }"
-          @click="$emit('selectSource', source)"
-        >
-          {{ source }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Categories -->
-    <div class="filter-row">
-      <span class="filter-label">分类</span>
-      <div class="filter-chips scrollbar-hide">
-        <button
-          class="chip"
-          :class="{ active: selectedCategory === '' }"
-          @click="$emit('selectCategory', '')"
-        >
-          全部
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          class="chip"
-          :class="{ active: selectedCategory === cat }"
-          @click="$emit('selectCategory', cat)"
-        >
-          {{ cat }}
-        </button>
-      </div>
+    <span class="filter-label">来源</span>
+    <div class="filter-chips scrollbar-hide">
+      <button
+        class="chip"
+        :class="{ active: selectedSource === '' }"
+        @click="$emit('selectSource', '')"
+      >
+        全部
+      </button>
+      <button
+        v-for="source in sources"
+        :key="source"
+        class="chip"
+        :class="{ active: selectedSource === source }"
+        @click="$emit('selectSource', source)"
+      >
+        {{ source }}
+      </button>
     </div>
   </div>
 </template>
@@ -65,15 +36,9 @@ defineEmits<{
 <style scoped>
 .filter-bar {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
-}
-
-.filter-row {
-  display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin-bottom: 2rem;
 }
 
 .filter-label {
@@ -81,7 +46,6 @@ defineEmits<{
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-secondary);
-  min-width: 2rem;
   transition: color 0.3s ease;
 }
 

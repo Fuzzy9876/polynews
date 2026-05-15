@@ -75,8 +75,7 @@ export function useArticles() {
     }
   }
 
-  function clearFilters() {
-    selectedSource.value = '';
+  function clearCategory() {
     selectedCategory.value = '';
   }
 
@@ -91,6 +90,6 @@ export function useArticles() {
     setSource,
     setCategory,
     loadMore,
-    clearFilters,
+    clearCategory,
   };
 }
