@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { useTheme } from './composables/useTheme';
+import { useArticles } from './composables/useArticles';
+import AppHeader from './components/AppHeader.vue';
+import FilterBar from './components/FilterBar.vue';
+import MasonryGrid from './components/MasonryGrid.vue';
+import BackToTop from './components/BackToTop.vue';
+
+const { isDark, toggleTheme } = useTheme();
+const {
+  articles,
+  sources,
+  categories,
+  loading,
+  hasMore,
+  selectedSource,
+  selectedCategory,
+  setSource,
+  setCategory,
+  loadMore,
+} = useArticles();
+</script>
+
+<template>
+  <div class="app-root">
+    <AppHeader :is-dark="isDark" @toggle-theme="toggleTheme" />
+    <main class="main-content">
+      <FilterBar
+        :sources="sources"
+        :categories="categories"
+        :selected-source="selectedSource"
+        :selected-category="selectedCategory"
+        @select-source="setSource"
+        @select-category="setCategory"
+      />
+      <MasonryGrid
+        :articles="articles"
+        :loading="loading"
+        :has-more="hasMore"
+        @load-more="loadMore"
+      />
+    </main>
+    <BackToTop />
+  </div>
+</template>
+
+<style scoped>
+.app-root {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease;
+}
+
+.main-content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 5rem;
+}
+
+@media (min-width: 640px) {
+  .main-content {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .main-content {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+</style>

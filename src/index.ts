@@ -11,7 +11,7 @@ export default {
 			return response ?? new Response('Not Found', { status: 404 });
 		}
 
-		return new Response('Not Found', { status: 404 });
+		return env.ASSETS.fetch(request);
 	},
 
 	async scheduled(_event, env, ctx) {
